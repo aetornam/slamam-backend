@@ -1,0 +1,264 @@
+### E-COMMERCE API TESTS
+### Use REST Client extension in VS Code to run these tests
+
+@baseUrl = http://localhost:5000/api/v1
+@adminToken = YOUR_ADMIN_TOKEN_HERE
+@userToken = YOUR_USER_TOKEN_HERE
+
+###############################################
+# AUTHENTICATION
+###############################################
+
+### Register a new user
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "fullName": "Test User",
+  "email": "testuser@example.com",
+  "phone": "0244123456",
+  "password": "password123",
+  "role": "user"
+}
+
+### Register an admin user
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "fullName": "Admin User",
+  "email": "admin@example.com",
+  "phone": "0244999999",
+  "password": "admin123",
+  "role": "admin"
+}
+
+### Login as admin
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "admin123"
+}
+
+### Login as user
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "password123"
+}
+
+###############################################
+# PRODUCTS API (Public Routes)
+###############################################
+
+### Get all products (Public)
+GET {{baseUrl}}/products
+Content-Type: application/json
+
+### Get all products with filters
+GET {{baseUrl}}/products?page=1&limit=10&isFeatured=true&isActive=true
+Content-Type: application/json
+
+### Search products
+GET {{baseUrl}}/products?search=laptop
+Content-Type: application/json
+
+### Get product by ID (Public)
+GET {{baseUrl}}/products/PRODUCT_ID_HERE
+Content-Type: application/json
+
+### Get product by slug (Public)
+GET {{baseUrl}}/products/slug/macbook-pro-m3
+Content-Type: application/json
+
+### Get product media (Public)
+GET {{baseUrl}}/products/PRODUCT_ID_HERE/media
+Content-Type: application/json
+
+###############################################
+# PRODUCTS API (Admin Routes)
+###############################################
+
+### Create a new product (Admin only)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "MacBook Pro M3",
+  "slug": "macbook-pro-m3",
+  "description": "The most powerful MacBook Pro ever with the new M3 chip. Perfect for professionals who need maximum performance.",
+  "shortDescription": "Powerful laptop with M3 chip, 16GB RAM, 512GB SSD",
+  "price": 2499.99,
+  "comparePrice": 2799.99,
+  "costPrice": 2000.00,
+  "stockQuantity": 15,
+  "sku": "MBP-M3-16-512",
+  "isFeatured": true,
+  "isActive": true,
+  "tags": ["laptop", "apple", "macbook", "m3"],
+  "metaTitle": "MacBook Pro M3 - Buy Now | Your Store",
+  "metaDescription": "Get the latest MacBook Pro with M3 chip. Fast shipping, best prices."
+}
+
+### Create another product
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "iPhone 15 Pro Max",
+  "slug": "iphone-15-pro-max",
+  "description": "The ultimate iPhone with titanium design, A17 Pro chip, and advanced camera system.",
+  "shortDescription": "Latest iPhone with titanium design and A17 Pro chip",
+  "price": 1199.99,
+  "comparePrice": 1299.99,
+  "stockQuantity": 25,
+  "sku": "IP15PM-256-TIT",
+  "isFeatured": true,
+  "isActive": true,
+  "tags": ["phone", "apple", "iphone", "smartphone"]
+}
+
+### Create a service product
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "Website Development Service",
+  "slug": "website-development",
+  "description": "Professional website development service. We build modern, responsive websites tailored to your business needs.",
+  "shortDescription": "Custom website development for your business",
+  "price": 1500.00,
+  "stockQuantity": 999,
+  "sku": "SRV-WEB-DEV",
+  "isFeatured": false,
+  "isActive": true,
+  "tags": ["service", "web development", "website"]
+}
+
+### Update a product (Admin only)
+PUT {{baseUrl}}/products/PRODUCT_ID_HERE
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "price": 2399.99,
+  "stockQuantity": 20,
+  "isFeatured": true
+}
+
+### Delete a product (Admin only)
+DELETE {{baseUrl}}/products/PRODUCT_ID_HERE
+Authorization: Bearer {{adminToken}}
+
+###############################################
+# PRODUCT MEDIA (Admin Routes)
+###############################################
+
+### Create product with media (Admin only)
+### Note: multipart/form-data with product fields + files
+POST {{baseUrl}}/products
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data
+
+# Example fields (use your REST client to add these fields and files):
+# name, slug, description, price, stockQuantity, sku, isFeatured, isActive, tags (as JSON string)
+# Field name for files: files (attach one or more files)
+
+# If using curl replace PRODUCT_JSON with the JSON payload and attach files as shown in the curl example below.
+
+#### Example curl
+```bash
+curl -X POST "{{baseUrl}}/products" \
+  -H "Authorization: Bearer {{adminToken}}" \
+  -F "name=MacBook Pro M3" \
+  -F "slug=macbook-pro-m3" \
+  -F "description=Powerful laptop with M3 chip" \
+  -F "price=2499.99" \
+  -F "stockQuantity=15" \
+  -F "sku=MBP-M3-16-512" \
+  -F "isFeatured=true" \
+  -F "isActive=true" \
+  -F "tags=[\"laptop\",\"apple\"]" \
+  -F "files=@/path/to/image1.jpg" \
+  -F "files=@/path/to/image2.png"
+```
+
+### Upload product images (Admin only)
+### Note: This requires multipart/form-data
+### Use Postman or Thunder Client for file uploads
+POST {{baseUrl}}/products/PRODUCT_ID_HERE/media
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data
+
+# Add files in your REST client
+# Field name: files
+# Max 10 files
+
+### Delete product media (Admin only)
+DELETE {{baseUrl}}/products/media/MEDIA_ID_HERE
+Authorization: Bearer {{adminToken}}
+
+### Set primary image (Admin only)
+PUT {{baseUrl}}/products/media/MEDIA_ID_HERE/primary
+Authorization: Bearer {{adminToken}}
+
+### Update media display order (Admin only)
+PUT {{baseUrl}}/products/media/MEDIA_ID_HERE/order
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "displayOrder": 1
+}
+
+###############################################
+# TESTING WORKFLOW
+###############################################
+
+# 1. Register an admin user
+# 2. Login as admin and copy the token
+# 3. Replace {{adminToken}} with the actual token
+# 4. Create products
+# 5. Upload product images using Postman/Thunder Client
+# 6. Test public routes (no auth needed)
+# 7. Test filtering and search
+
+###############################################
+# EXPECTED RESPONSES
+###############################################
+
+# Success Response Format:
+# {
+#   "success": true,
+#   "message": "Operation successful",
+#   "data": { ... }
+# }
+
+# Error Response Format:
+# {
+#   "success": false,
+#   "message": "Error message"
+# }
+
+# Pagination Response:
+# {
+#   "success": true,
+#   "message": "Products retrieved successfully",
+#   "data": {
+#     "products": [...],
+#     "pagination": {
+#       "page": 1,
+#       "limit": 20,
+#       "total": 50,
+#       "totalPages": 3
+#     }
+#   }
+# }
+

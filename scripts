@@ -1,0 +1,209 @@
+// import { sql } from "drizzle-orm";
+// import {
+//   pgTable,
+//   serial,
+//   varchar,
+//   timestamp,
+//   index,
+//   pgEnum,
+//   integer,
+//   bigserial,
+//   boolean,
+//   text,
+//   numeric,
+//   json,
+// } from "drizzle-orm/pg-core";
+
+// // Enums
+// export const users = pgTable(
+//   "users",
+//   {
+//     id: serial("id").primaryKey(),
+//     fullName: varchar("full_name", { length: 100 }).notNull(),
+//     email: varchar("email", { length: 100 }).notNull(),
+//     phone: varchar("phone", { length: 20 }).notNull(),
+//     passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+//     emailVerified: varchar("email_verified", { length: 5 })
+//       .default("no")
+//       .notNull(),
+//     phoneVerified: varchar("phone_verified", { length: 5 })
+//       .default("no")
+//       .notNull(),
+//     role: varchar("role", { length: 10 }).default("user").notNull(), // "admin" | "user"
+//     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+//     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+//   },
+//   (table) => ({
+//     idxEmail: index("idx_users_email").on(table.email),
+//     idxPhone: index("idx_users_phone").on(table.phone),
+//     idxCreatedAt: index("idx_users_created_at").on(table.createdAt),
+//   })
+// );
+
+// // Categories
+// export const categories = pgTable("categories", {
+//   id: serial("id").primaryKey(),
+//   title: varchar("title", { length: 100 }).notNull(),
+//   img: varchar("image_url", { length: 255 }),
+//   slug: varchar("slug", { length: 100 }).notNull().unique(),
+//   createdAt: timestamp("created_at").defaultNow(),
+//   updatedAt: timestamp("updated_at").defaultNow(),
+// });
+
+// // Products
+// export const products = pgTable(
+//   "products",
+//   {
+//     id: serial("id").primaryKey(),
+//     title: varchar("title", { length: 100 }).notNull(),
+//     slug: varchar("slug", { length: 100 }).notNull(),
+//     description: text("description"),
+
+//     price: numeric("price").notNull(),
+//     discountedPrice: numeric("discounted_price").default("0"),
+
+//     reviews: integer("reviews").default(0).notNull(),
+//     stock: integer("stock").notNull(),
+//     soldCount: integer("sold_count").default(0).notNull(),
+
+//     categoryId: integer("category_id")
+//       .references(() => categories.id)
+//       .notNull(),
+//     imgs: json("imgs").notNull(),
+
+//     shippingType: varchar("shipping_type", { length: 20 })
+//       .default("local")
+//       .notNull(),
+//     condition: varchar("condition", { length: 20 }).default("new").notNull(),
+//     specifications: json("specifications"),
+
+//     // ✅ Tags Column (NEW)
+//     tags: json("tags")
+//       .$type<string[]>()
+//       .default(sql`'[]'::json`)
+//       .notNull(),
+
+//     bestDeal: boolean("best_deal").default(false).notNull(),
+//     bestDealExpiry: timestamp("best_deal_expiry"),
+
+//     mostWanted: boolean("most_wanted").default(false).notNull(),
+//     mostWantedExpiry: timestamp("most_wanted_expiry"),
+
+//     featured: boolean("featured").default(false).notNull(),
+//     featuredExpiry: timestamp("featured_expiry"),
+
+//     newArrival: boolean("new_arrival").default(false).notNull(),
+//     newArrivalExpiry: timestamp("new_arrival_expiry"),
+
+//     isActive: boolean("is_active").default(true).notNull(),
+//     createdAt: timestamp("created_at").defaultNow().notNull(),
+//     updatedAt: timestamp("updated_at").defaultNow().notNull(),
+//   },
+//   (table) => ({
+//     idxCategoryId: index("idx_products_category_id").on(table.categoryId),
+//     idxSlug: index("idx_products_slug").on(table.slug),
+//     idxSoldCount: index("idx_products_sold_count").on(table.soldCount),
+//     idxCreatedAt: index("idx_products_created_at").on(table.createdAt),
+//     dxBestDealExpiry: index("idx_products_best_deal_expiry").on(table.bestDealExpiry),
+//     idxMostWantedExpiry: index("idx_products_most_wanted_expiry").on(table.mostWantedExpiry),
+//     idxFeaturedExpiry: index("idx_products_featured_expiry").on(table.featuredExpiry),
+//     idxNewArrivalExpiry: index("idx_products_new_arrival_expiry").on(table.newArrivalExpiry),
+//   })
+// );
+
+
+// // Product Variants
+// export const productVariants = pgTable(
+//   "product_variants",
+//   {
+//     id: serial("id").primaryKey(),
+//     productId: integer("product_id")
+//       .references(() => products.id)
+//       .notNull(),
+//     variantName: varchar("variant_name", { length: 100 }).notNull(),
+//     price: numeric("price").notNull(),
+//     stock: integer("stock").notNull(),
+//     sku: varchar("sku", { length: 100 }),
+//     imageUrl: varchar("image_url", { length: 255 }),
+//     createdAt: timestamp("created_at").defaultNow(),
+//   },
+//   (table) => ({
+//     idxProductId: index("idx_product_variants_product_id").on(table.productId),
+//   })
+// );
+
+// // Orders
+// export const orders = pgTable("orders", {
+//   id: serial("id").primaryKey(),
+//   userId: integer("user_id").references(() => users.id).notNull(),
+//   status: orderStatusEnum("status").notNull(),
+//   totalAmount: numeric("total_amount").notNull(),
+//   paymentStatus: paymentStatusEnum("payment_status").notNull(),
+//   paymentMethod: paymentMethodEnum("payment_method").notNull(),
+//   shippingAddress: text("shipping_address").notNull(),
+//   createdAt: timestamp("created_at").defaultNow(),
+//   updatedAt: timestamp("updated_at").defaultNow(),
+// }, table => ({
+//   idxUserId: index("idx_orders_user_id").on(table.userId),
+//   idxStatus: index("idx_orders_status").on(table.status),
+// }));
+
+// // Order Items
+// export const orderItems = pgTable("order_items", {
+//   id: serial("id").primaryKey(),
+//   orderId: integer("order_id").references(() => orders.id).notNull(),
+//   productId: integer("product_id").references(() => products.id).notNull(),
+//   quantity: integer("quantity").notNull(),
+//   priceAtPurchase: numeric("price_at_purchase").notNull(),
+// }, table => ({
+//   idxOrderId: index("idx_order_items_order_id").on(table.orderId),
+//   idxProductId: index("idx_order_items_product_id").on(table.productId),
+// }));
+
+// // Cart Items
+// export const cartItems = pgTable("cart_items", {
+//   id: serial("id").primaryKey(),
+//   userId: integer("user_id").references(() => users.id).notNull(),
+//   productId: integer("product_id").references(() => products.id).notNull(),
+//   quantity: integer("quantity").notNull(),
+//   createdAt: timestamp("created_at").defaultNow(),
+// }, table => ({
+//   idxUserId: index("idx_cart_items_user_id").on(table.userId),
+//   idxProductId: index("idx_cart_items_product_id").on(table.productId),
+// }));
+
+// // Wishlists
+// export const wishlists = pgTable("wishlists", {
+//   id: serial("id").primaryKey(),
+//   userId: integer("user_id").references(() => users.id).notNull(),
+//   productId: integer("product_id").references(() => products.id).notNull(),
+//   createdAt: timestamp("created_at").defaultNow(),
+// }, table => ({
+//   idxUserId: index("idx_wishlists_user_id").on(table.userId),
+// }));
+
+// // Reviews
+// export const reviews = pgTable("reviews", {
+//   id: serial("id").primaryKey(),
+//   productId: integer("product_id").references(() => products.id).notNull(),
+//   userId: integer("user_id").references(() => users.id).notNull(),
+//   rating: integer("rating").notNull(),
+//   comment: text("comment"),
+//   createdAt: timestamp("created_at").defaultNow(),
+// }, table => ({
+//   idxProductId: index("idx_reviews_product_id").on(table.productId),
+// }));
+
+// // Payments
+// export const payments = pgTable("payments", {
+//   id: serial("id").primaryKey(),
+//   orderId: integer("order_id").references(() => orders.id).notNull(),
+//   amount: numeric("amount").notNull(),
+//   provider: varchar("provider", { length: 50 }),
+//   status: paymentStatusEnum("status").notNull(),
+//   reference: varchar("reference", { length: 100 }).notNull(),
+//   createdAt: timestamp("created_at").defaultNow(),
+// }, table => ({
+//   idxOrderId: index("idx_payments_order_id").on(table.orderId),
+//   idxStatus: index("idx_payments_status").on(table.status),
+// }));
